@@ -33,14 +33,27 @@ jobs:
 
       - name: Evals must all pass, and there must be some
         run: |
+          set -o pipefail
           npm run evals 2>&1 | tee evals.out
-          tail -1 evals.out | grep -qE '^[0-9]+ passed, 0 failed$' || {
-            echo "::error::eval summary line missing or reports failures."
-            exit 1
-          }
-          count=$(tail -1 evals.out | grep -oE '^[0-9]+')
-          if [ "$count" -lt 18 ]; then
-            echo "::error::only $count evals ran - the suite shrank. 18 is the floor."
+
+          # `npm run evals` runs TWO programs, each printing its own
+          # "N passed, M failed" line, and the output ends in a blank line.
+          # So the check reads every summary and sums them - an earlier
+          # version read `tail -1`, caught the blank line, and went red on a
+          # suite that had just passed 39 of 39.
+          summaries=$(grep -cE '^[0-9]+ passed, [0-9]+ failed$' evals.out || true)
+          if [ "$summaries" -lt 2 ]; then
+            echo "::error::expected 2 eval summary lines, found $summaries."
             exit 1
           fi
-          echo "$count evals passed"
+          if grep -qE '^[0-9]+ passed, [1-9][0-9]* failed$' evals.out; then
+            echo "::error::an eval suite reports failures."
+            exit 1
+          fi
+          count=$(grep -oE '^[0-9]+ passed' evals.out | grep -oE '^[0-9]+' \
+            | awk '{t+=$1} END {print t+0}')
+          if [ "$count" -lt 39 ]; then
+            echo "::error::only $count evals ran - the suite shrank. 39 is the floor."
+            exit 1
+          fi
+          echo "$count evals passed across $summaries suites"
