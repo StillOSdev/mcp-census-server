@@ -1,3 +1,5 @@
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/StillOSdev/mcp-census-server/badge)](https://securityscorecards.dev/viewer/?uri=github.com/StillOSdev/mcp-census-server)
+
 # mcp-census-server
 
 [![evals](https://github.com/StillOSdev/mcp-census-server/actions/workflows/evals.yml/badge.svg)](https://github.com/StillOSdev/mcp-census-server/actions/workflows/evals.yml)
