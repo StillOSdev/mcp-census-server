@@ -1,0 +1,46 @@
+name: evals
+
+# Typecheck, build, and run the 18 behavioural evals on a clean runner.
+#
+# The evals are hermetic by construction: the auth suite stands up a local
+# JWKS issuer on 127.0.0.1 rather than reaching a real identity provider, so
+# a red run means this code changed, never that someone else's server moved.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+      - name: Evals must all pass, and there must be some
+        run: |
+          npm run evals 2>&1 | tee evals.out
+          tail -1 evals.out | grep -qE '^[0-9]+ passed, 0 failed$' || {
+            echo "::error::eval summary line missing or reports failures."
+            exit 1
+          }
+          count=$(tail -1 evals.out | grep -oE '^[0-9]+')
+          if [ "$count" -lt 18 ]; then
+            echo "::error::only $count evals ran - the suite shrank. 18 is the floor."
+            exit 1
+          fi
+          echo "$count evals passed"
