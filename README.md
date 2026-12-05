@@ -1,5 +1,7 @@
 # mcp-census-server
 
+[![evals](https://github.com/StillOSdev/mcp-census-server/actions/workflows/evals.yml/badge.svg)](https://github.com/StillOSdev/mcp-census-server/actions/workflows/evals.yml)
+
 [![M8ven Score](https://m8ven.ai/badge/mcp/stillmarcus24-mcp-census-server-67eyxj)](https://m8ven.ai/mcp/stillmarcus24-mcp-census-server-67eyxj)
 
 An MCP server that audits other MCP servers.
